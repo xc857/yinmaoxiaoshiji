@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>移动端展示模板</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        /* ==================== 通用样式设置 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* CSS 自定义属性 */
+        :root {
+            --container-bg: #ffffff;
+            --sys-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --border-curve: 0px;
+        }
+
+        /* 主体布局：居中对齐，渐变背景 */
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+            font-family: var(--sys-font);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ==================== 视图管理 ==================== */
+        /* 单个视图页面样式 */
+        .view-page {
+            animation: pageShow 0.5s ease;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            display: none;
+        }
+
+        /* 显示状态的视图 */
+        .view-page.show {
+            display: flex;
+        }
+
+        /* 页面进入动画效果 */
+        @keyframes pageShow {
+            0% {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ==================== 主容器布局 ==================== */
+        /* 移动端设备容器：420x850 尺寸 */
+        .mobile-container {
+            position: relative;
+            flex-direction: column;
+            display: flex;
+            overflow: hidden;
+            border-radius: var(--border-curve);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background-color: var(--container-bg);
+            max-height: 850px;
+            height: 100vh;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        /* ==================== 内容区域样式 ==================== */
+        /* 内容展示区域布局 */
+        .content-wrapper {
+            text-align: center;
+            padding: 20px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            display: flex;
+            flex: 1;
+        }
+
+        /* 标题文字样式 */
+        .content-wrapper h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        /* 段落文字样式 */
+        .content-wrapper p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        /* ==================== API 设置页面 ==================== */
+        .api-settings-page {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .settings-section {
+            margin-bottom: 20px;
+        }
+
+        .settings-section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            max-height: calc(850px - 50px);
+            overflow-y: auto;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 50%, #e0e0e0 100%);
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.8);
+            border: 1px solid #d0d0d0;
+        }
+
+        .btn-primary:active {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2) inset;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 50%, #f5f5f5 100%);
+            color: #666;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .btn-secondary:active {
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15) inset;
+        }
+
+        .toast {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 20px;
+            border-radius: 5px;
+            color: white;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .toast.success {
+            background: #34c759;
+        }
+
+        .toast.error {
+            background: #ff3b30;
+        }
+
+        .toast.show {
+            display: block;
+            animation: toastShow 0.3s ease;
+        }
+
+        @keyframes toastShow {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .app-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            background: #9b8b7e;
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e5e5e5;
+            position: relative;
+        }
+
+        .nav-back {
+            width: 30px;
+            height: 30px;
+            font-size: 28px;
+            color: #000;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-title {
+            flex: 1;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .nav-bar.has-action .nav-title {
+            margin: 0 40px;
+        }
+        
+        /* 只有返回按钮没有其他操作按钮时，标题才绝对居中 */
+        .nav-bar.has-action:not(:has(.qq-add-btn)) .nav-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            margin: 0;
+        }
+
+        /* ==================== 状态栏 ==================== */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 44px;
+            background: var(--container-bg);
+            font-size: 14px;
+            color: #333;
+        }
+
+        .status-time {
+            font-weight: 600;
+        }
+
+        .status-battery {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .battery-icon {
+            width: 24px;
+            height: 12px;
+            border: 1.5px solid #333;
+            border-radius: 2px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 1.5px;
+        }
+
+        .battery-icon::after {
+            content: '';
+            width: 2px;
+            height: 6px;
+            background: #333;
+            border-radius: 0 1px 1px 0;
+            position: absolute;
+            right: -3px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .battery-fill {
+            height: 100%;
+            background: #333;
+            border-radius: 1px;
+            transition: width 0.3s ease;
+        }
+
+        .battery-fill.low {
+            background: #ff3b30;
+        }
+
+        /* ==================== QQ页面样式 ==================== */
+        .qq-header {
+            padding: 8px 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .qq-profile {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 5px;
+        }
+
+        .qq-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .qq-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .qq-name-input {
+            width: 100%;
+            border: none;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            padding: 0;
+            background: transparent;
+        }
+
+        .qq-heart-btn {
+            width: 24px;
+            height: 24px;
+            font-size: 20px;
+            color: #000;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 13px;
+        }
+
+        .qq-status-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00d084;
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .qq-add-btn {
+            width: 30px;
+            height: 30px;
+            font-size: 24px;
+            color: #000;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .add-menu {
+            display: none;
+            position: absolute;
+            top: 35px;
+            right: 0;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            min-width: 120px;
+        }
+
+        .add-menu.show {
+            display: block;
+        }
+
+        .avatar-menu {
+            display: none;
+            position: absolute;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            min-width: 150px;
+        }
+
+        .avatar-menu.show {
+            display: block;
+        }
+
+        .menu-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .menu-item:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .menu-item:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
+        .qq-search {
+            padding: 0 20px 15px 20px;
+            margin-top: 12px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 8px 12px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .qq-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .contact-item:hover {
+            background: #f5f5f5;
+        }
+
+        .contact-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: #ddd;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+
+        .contact-info {
+            flex: 1;
+            margin-left: 12px;
+            min-width: 0;
+        }
+
+        .contact-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .contact-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .contact-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .contact-message {
+            font-size: 13px;
+            color: #999;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .qq-bottom-nav {
+            display: flex;
+            border-top: 1px solid #e5e5e5;
+            background: #fff;
+        }
+
+        .nav-item {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: #1296db;
+        }
+
+        .chat-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f5f5f5;
+        }
+
+        .chat-bubble {
+            max-width: 70%;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            word-wrap: break-word;
+        }
+
+        .chat-bubble.user {
+            background: #95ec69;
+            margin-left: auto;
+        }
+
+        .chat-bubble.role {
+            background: #fff;
+        }
+
+        .chat-input-bar {
+            height: 70px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            padding: 12px 10px;
+            gap: 10px;
+        }
+
+        .chat-input-icon {
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .chat-input-field {
+            flex: 1;
+            background: #f5f5f5;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            height: 40px;
+            overflow-y: auto;
+            resize: none;
+            padding: 8px 12px;
+            line-height: 1.5;
+        }
+
+        .chat-input-field::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-input-field::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-input-field::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 2px;
+        }
+
+        .chat-input-field::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ccc;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .chat-mock-btn {
+            padding: 0 16px;
+            height: 40px;
+            border-radius: 20px;
+            background: #ccc;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        /* ==================== 动态页面样式 ==================== */
+
+        .status-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .status-modal.show {
+            display: flex;
+        }
+
+        .status-panel {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 280px;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+
+        .status-option {
+            padding: 15px;
+            border-bottom: 1px solid #e5e5e5;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-option:last-child {
+            border-bottom: none;
+        }
+
+        .custom-status-input {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            gap: 8px;
+        }
+
+        .custom-status-input input {
+            flex: 1;
+            border: 1px solid #ddd;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            padding: 15px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .color-item {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .color-item.selected {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+
+        .network-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .network-modal.show {
+            display: flex;
+        }
+
+        .network-panel {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 280px;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+
+        .network-option {
+            padding: 15px;
+            border-bottom: 1px solid #e5e5e5;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .network-option:last-child {
+            border-bottom: none;
+        }
+
+        /* ==================== 侧边栏样式 ==================== */
+        .sidebar {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 280px;
+            height: 100%;
+            background: #f5f5f5;
+            z-index: 2000;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.show {
+            left: 0;
+        }
+
+        .sidebar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1999;
+            display: none;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        .sidebar-header {
+            background: #fff;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sidebar-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .sidebar-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .sidebar-menu {
+            padding: 10px 0;
+        }
+
+        .menu-item {
+            background: #fff;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .menu-item:active {
+            background: #f0f0f0;
+        }
+
+        .menu-section {
+            background: #fff;
+            margin-bottom: 10px;
+        }
+
+        /* ==================== 角色设置样式 ==================== */
+        .role-settings {
+            background: #fff;
+        }
+
+        .role-menu-item {
+            padding: 16px 20px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .role-menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .role-menu-item::after {
+            content: '→';
+            color: #999;
+            font-size: 18px;
+        }
+
+        .role-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .role-modal.show {
+            display: flex;
+        }
+
+        .role-panel {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 320px;
+            max-height: 80%;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .role-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            margin: 0 auto 5px;
+            background: #ddd;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+        }
+
+        .avatar-tip {
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .role-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .role-textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            resize: none;
+        }
+
+        .role-save-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 50%, #c0c0c0 100%);
+            color: #333;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(192,192,192,0.3);
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="mobile-container">
+        <div class="status-bar">
+            <div class="status-time" id="statusTime">9:41</div>
+            <div class="status-battery">
+                <span id="statusBattery">100%</span>
+                <div class="battery-icon">
+                    <div class="battery-fill" id="batteryFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <!-- 主页 -->
+        <div class="view-page show" id="home">
+            <div class="content-wrapper">
+                <div class="app-icon" onclick="navigateTo('apiSettings')">API设置</div>
+                <div class="app-icon" onclick="navigateTo('qq')" style="margin-left: 15px;">QQ</div>
+            </div>
+        </div>
+
+        <!-- API设置页面 -->
+        <div class="view-page" id="apiSettings">
+            <div class="nav-bar has-action">
+                <div class="nav-back" onclick="navigateTo('home')">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </div>
+                <div class="nav-title">API设置</div>
+            </div>
+            
+            <div class="api-settings-page">
+                <div class="settings-section">
+                    <div class="input-group">
+                        <label>端点URL</label>
+                        <input type="text" id="apiUrl" placeholder="https://api.example.com/v1">
+                    </div>
+
+                    <div class="input-group">
+                        <label>API Key</label>
+                        <input type="text" id="apiKey" placeholder="sk-...">
+                    </div>
+
+                    <div class="input-group">
+                        <label>模型</label>
+                        <select id="modelSelect">
+                            <option value="">请先拉取模型</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="fetchModels()">拉取模型</button>
+                    <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- QQ页面 -->
+        <div class="view-page" id="qq">
+            <div class="nav-bar has-action">
+                <div class="nav-back" onclick="navigateTo('home')">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </div>
+                <div class="nav-title">QQ</div>
+                <div class="qq-add-btn" onclick="toggleAddMenu(event)">♰
+                    <div class="add-menu" id="addMenu">
+                        <div class="menu-item" onclick="createContact(event)">创建联系人</div>
+                        <div class="menu-item" onclick="createGroup(event)">创建群聊</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qq-header">
+                <div class="qq-profile">
+                    <div class="qq-avatar" id="qqAvatar" onclick="toggleAvatarMenu(event, 'qq')">
+                        <div class="avatar-menu" id="avatarMenuQQ">
+                            <div class="menu-item" onclick="uploadLocalAvatar(event, 'qq')">上传本地图片</div>
+                            <div class="menu-item" onclick="uploadUrlAvatar(event, 'qq')">输入URL</div>
+                        </div>
+                    </div>
+                    <div class="qq-info">
+                        <input type="text" class="qq-name-input" id="qqName" placeholder="输入名字" value="QQ用户" onchange="localStorage.setItem('qqName', this.value); document.getElementById('sidebarName').textContent = this.value;">
+                        <div class="qq-status-container">
+                            <span class="status-dot" id="statusDot" onclick="showStatusModal();"></span>
+                            <span class="status-text" id="statusText" onclick="showStatusModal();">在线</span>
+                            <span style="color: #666;">|</span>
+                            <span class="status-text" id="networkText" onclick="showNetworkModal();">5G</span>
+                        </div>
+                    </div>
+                    <div class="qq-heart-btn" onclick="toggleSidebar();">♥</div>
+                </div>
+            </div>
+
+            <div class="qq-search">
+                <input type="text" class="search-box" placeholder="搜索">
+            </div>
+
+            <div class="qq-content" id="contactList"></div>
+
+            <div class="qq-bottom-nav">
+                <div class="nav-item active">消息</div>
+                <div class="nav-item" onclick="navigateTo('moments')">动态</div>
+            </div>
+        </div>
+
+        <!-- 动态页面 -->
+        <div class="view-page" id="moments">
+            <div class="nav-bar has-action">
+                <div class="nav-back" onclick="navigateTo('qq')">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </div>
+                <div class="nav-title">动态</div>
+            </div>
+            <div class="content-wrapper"></div>
+        </div>
+
+        <!-- 状态选择弹窗 -->
+        <div class="status-modal" id="statusModal" onclick="hideStatusModal(event)">
+            <div class="status-panel" onclick="event.stopPropagation()">
+                <div class="status-option" onclick="changeStatus('在线', '#00d084')">
+                    <span class="status-dot" style="background: #00d084;"></span>
+                    <span>在线</span>
+                </div>
+                <div class="status-option" onclick="changeStatus('忙碌', '#ff9800')">
+                    <span class="status-dot" style="background: #ff9800;"></span>
+                    <span>忙碌</span>
+                </div>
+                <div class="status-option" onclick="changeStatus('离开', '#ffc107')">
+                    <span class="status-dot" style="background: #ffc107;"></span>
+                    <span>离开</span>
+                </div>
+                <div class="status-option" onclick="changeStatus('隐身', '#9e9e9e')">
+                    <span class="status-dot" style="background: #9e9e9e;"></span>
+                    <span>隐身</span>
+                </div>
+                <div class="custom-status-input">
+                    <input type="text" id="customStatusText" placeholder="自定义状态">
+                </div>
+                <div class="color-grid">
+                    <div class="color-item" style="background: #000000;" onclick="selectColor('#000000')"></div>
+                    <div class="color-item" style="background: #ffffff; border: 1px solid #e5e5e5;" onclick="selectColor('#ffffff')"></div>
+                    <div class="color-item" style="background: #ffb3d9;" onclick="selectColor('#ffb3d9')"></div>
+                    <div class="color-item" style="background: #b3ffb3;" onclick="selectColor('#b3ffb3')"></div>
+                    <div class="color-item" style="background: #c0c0c0;" onclick="selectColor('#c0c0c0')"></div>
+                    <div class="color-item" style="background: #00d084;" onclick="selectColor('#00d084')"></div>
+                    <div class="color-item" style="background: #ff9800;" onclick="selectColor('#ff9800')"></div>
+                    <div class="color-item" style="background: #ffc107;" onclick="selectColor('#ffc107')"></div>
+                    <div class="color-item" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);" onclick="selectColor('linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%)')"></div>
+                    <div class="color-item" style="background: linear-gradient(135deg, #e0e0e0 0%, #ffffff 50%, #d6d6d6 100%);" onclick="selectColor('linear-gradient(135deg, #e0e0e0 0%, #ffffff 50%, #d6d6d6 100%)')"></div>
+                </div>
+                <div class="status-option" onclick="applyCustomStatus()">
+                    <span>✓</span>
+                    <span>确定</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 网络选择弹窗 -->
+        <div class="network-modal" id="networkModal" onclick="hideNetworkModal(event)">
+            <div class="network-panel" onclick="event.stopPropagation()">
+                <div class="network-option" onclick="changeNetwork('5G')">5G</div>
+                <div class="network-option" onclick="changeNetwork('4G')">4G</div>
+                <div class="network-option" onclick="changeNetwork('3G')">3G</div>
+                <div class="network-option" onclick="changeNetwork('2G')">2G</div>
+                <div class="network-option" onclick="changeNetwork('WiFi')">WiFi</div>
+                <div class="custom-status-input">
+                    <input type="text" id="customNetworkText" placeholder="自定义网络">
+                </div>
+                <div class="network-option" onclick="applyCustomNetwork()">确定</div>
+            </div>
+        </div>
+
+        <!-- 角色人设弹窗 -->
+        <div class="role-modal" id="roleModal" onclick="hideRoleModal(event)">
+            <div class="role-panel" onclick="event.stopPropagation()">
+                <div class="role-avatar" id="roleAvatar" onclick="toggleAvatarMenu(event, 'role')">
+                    <div class="avatar-menu" id="avatarMenuRole">
+                        <div class="menu-item" onclick="uploadLocalAvatar(event, 'role')">上传本地图片</div>
+                        <div class="menu-item" onclick="uploadUrlAvatar(event, 'role')">输入URL</div>
+                    </div>
+                </div>
+                <div class="avatar-tip">上传头像</div>
+                <input type="text" class="role-input" id="roleName" placeholder="名字">
+                <input type="text" class="role-input" id="roleRemark" placeholder="备注">
+                <textarea class="role-textarea" id="rolePersonality" placeholder="角色人设"></textarea>
+                <button class="role-save-btn" onclick="saveRoleSettings()">保存</button>
+            </div>
+        </div>
+        <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+
+        <!-- 侧边栏遮罩 -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- 侧边栏 -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-profile">
+                    <div class="sidebar-avatar" id="sidebarAvatar"></div>
+                    <div class="sidebar-name" id="sidebarName">QQ用户</div>
+                </div>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-item" onclick="navigateTo('album')">相册</div>
+                    <div class="menu-item" onclick="navigateTo('favorites')">收藏</div>
+                    <div class="menu-item" onclick="navigateTo('wallet')">钱包</div>
+                    <div class="menu-item" onclick="navigateTo('decoration')">个性装扮</div>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-item" onclick="navigateTo('settings')">设置</div>
+                    <div class="menu-item" onclick="navigateTo('nightmode')">夜间</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 相册页面 -->
+        <div class="view-page" id="album">
+            <div class="nav-bar has-action">
+                <div class="nav-back" onclick="backToSidebar()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </div>
+                <div class="nav-title">相册</div>
+            </div>
+            <div class="content-wrapper"></div>
+        </div>
+
+        <!-- 收藏页面 -->
+        <div class="view-page" id="favorites">
+            <div class="nav-bar has-action">
+                <div class="nav-back" onclick="backToSidebar()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </div>
+                <div class="nav-title">收藏</div>
+            </div>
+            <div class="content-wrapper"></div>
+        </div>
+
+        <!-- 钱包页面 -->
+        <div class="view-page" id="wallet">
+            <div class="nav-bar has-action">
+                <div class="nav-back" onclick="backToSidebar()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </div>
+                <div class="nav-title">钱包</div>
+            </div>
+            <div class="content-wrapper"></div>
+        </div>
+
+        <!-- 个性装扮页面 -->
+        <div class="view-page" id="decoration">
+            <div class="nav-bar has-action">
+                <div class="nav-back" onclick="backToSidebar()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </div>
+                <div class="nav-title">个性装扮</div>
+            </div>
+            <div class="content-wrapper"></div>
+        </div>
+
+        <!-- 设置页面 -->
+        <div class="view-page" id="settings">
+            <div class="nav-bar has-action">
+                <div class="nav-back" onclick="backToSidebar()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </div>
+                <div class="nav-title">设置</div>
+            </div>
+            <div class="content-wrapper"></div>
+        </div>
+
+        <!-- 夜间页面 -->
+        <div class="view-page" id="nightmode">
+            <div class="nav-bar has-action">
+                <div class="nav-back" onclick="backToSidebar()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </div>
+                <div class="nav-title">夜间</div>
+            </div>
+            <div class="content-wrapper"></div>
+        </div>
+    </div>
+
+    <script>
+        const navigateTo = (pageId) => {
+            const allPages = document.querySelectorAll('.view-page');
+            allPages.forEach(page => page.classList.remove('show'));
+            
+            const target = document.getElementById(pageId);
+            if (target) {
+                target.classList.add('show');
+            }
+
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar && overlay) {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            }
+        };
+
+        const showToast = (message, type = 'success') => {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        };
+
+        const fetchModels = async () => {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const apiKey = document.getElementById('apiKey').value;
+
+            if (!apiUrl || !apiKey) {
+                showToast('请填写端点URL和API Key', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${apiUrl}/models`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('请求失败');
+                }
+
+                const data = await response.json();
+                const modelSelect = document.getElementById('modelSelect');
+                modelSelect.innerHTML = '';
+
+                if (data.data && Array.isArray(data.data)) {
+                    data.data.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model.id;
+                        option.textContent = model.id;
+                        modelSelect.appendChild(option);
+                    });
+                    showToast('拉取成功', 'success');
+                } else {
+                    throw new Error('数据格式错误');
+                }
+            } catch (error) {
+                showToast('拉取失败', 'error');
+                console.error(error);
+            }
+        };
+
+        const saveSettings = () => {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const apiKey = document.getElementById('apiKey').value;
+            const model = document.getElementById('modelSelect').value;
+
+            if (!apiUrl || !apiKey || !model) {
+                showToast('请拉取模型', 'error');
+                return;
+            }
+
+            localStorage.setItem('apiSettings', JSON.stringify({
+                apiUrl,
+                apiKey,
+                model
+            }));
+
+            showToast('保存成功', 'success');
+        };
+
+        const loadSettings = () => {
+            const saved = localStorage.getItem('apiSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                document.getElementById('apiUrl').value = settings.apiUrl || '';
+                document.getElementById('apiKey').value = settings.apiKey || '';
+                
+                if (settings.model) {
+                    const option = document.createElement('option');
+                    option.value = settings.model;
+                    option.textContent = settings.model;
+                    document.getElementById('modelSelect').appendChild(option);
+                    document.getElementById('modelSelect').value = settings.model;
+                }
+            }
+        };
+
+        const updateStatusBar = () => {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('statusTime').textContent = `${hours}:${minutes}`;
+
+            navigator.getBattery?.().then(battery => {
+                const level = Math.round(battery.level * 100);
+                document.getElementById('statusBattery').textContent = `${level}%`;
+                
+                const batteryFill = document.getElementById('batteryFill');
+                batteryFill.style.width = `${level}%`;
+                batteryFill.className = level <= 20 ? 'battery-fill low' : 'battery-fill';
+            });
+        };
+
+        // 联系人功能
+        const toggleAddMenu = (e) => {
+            e.stopPropagation();
+            document.getElementById('addMenu').classList.toggle('show');
+        };
+
+        document.addEventListener('click', () => {
+            const menu = document.getElementById('addMenu');
+            if (menu) menu.classList.remove('show');
+        });
+
+        const createContact = (e) => {
+            e.stopPropagation();
+            const name = prompt('请输入联系人名字');
+            if (name) {
+                const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+                const newContact = {
+                    id: Date.now(),
+                    name: name,
+                    avatar: '',
+                    lastMessage: '',
+                    lastTime: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                };
+                contacts.push(newContact);
+                localStorage.setItem('contacts', JSON.stringify(contacts));
+                loadContacts();
+            }
+            document.getElementById('addMenu').classList.remove('show');
+        };
+
+        const createGroup = (e) => {
+            e.stopPropagation();
+            alert('创建群聊功能待开发');
+            document.getElementById('addMenu').classList.remove('show');
+        };
+
+        const loadContacts = () => {
+            const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+            const contactList = document.getElementById('contactList');
+            contactList.innerHTML = '';
+            contacts.forEach(contact => {
+                const item = document.createElement('div');
+                item.className = 'contact-item';
+                item.onclick = () => openChat(contact.id);
+                item.innerHTML = `
+                    <div class="contact-avatar" style="background-image: url(${contact.avatar || ''});"></div>
+                    <div class="contact-info">
+                        <div class="contact-header">
+                            <div class="contact-name">${contact.name}</div>
+                            <div class="contact-time">${contact.lastTime || ''}</div>
+                        </div>
+                        <div class="contact-message">${contact.lastMessage || ''}</div>
+                    </div>
+                `;
+                contactList.appendChild(item);
+            });
+        };
+
+        let currentChatId = null;
+
+        const openChat = (contactId) => {
+            const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+            const contact = contacts.find(c => c.id === contactId);
+            if (!contact) return;
+
+            currentChatId = contactId;
+            let chatPage = document.getElementById('chatPage' + contactId);
+            
+            if (!chatPage) {
+                chatPage = document.createElement('div');
+                chatPage.id = 'chatPage' + contactId;
+                chatPage.className = 'view-page';
+                chatPage.innerHTML = `
+                    <div class="nav-bar has-action">
+                        <div class="nav-back" onclick="navigateTo('qq')">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 18l-6-6 6-6"/>
+                            </svg>
+                        </div>
+                        <div class="nav-title" id="chatTitle${contactId}">${contact.name}</div>
+                        <div class="qq-add-btn" onclick="openRoleSettings(${contactId})">···</div>
+                    </div>
+                    <div class="chat-content" id="chatContent${contactId}"></div>
+                    <div class="chat-input-bar">
+                        <div class="chat-input-icon">+</div>
+                        <div class="chat-input-icon">☺</div>
+                        <textarea class="chat-input-field" id="chatInput${contactId}" placeholder="输入消息..."></textarea>
+                        <button class="chat-send-btn" onclick="sendMessage(${contactId}, true)">▶</button>
+                        <button class="chat-mock-btn" onclick="sendMessage(${contactId}, false)">发送</button>
+                    </div>
+                `;
+                document.querySelector('.mobile-container').appendChild(chatPage);
+
+                // 创建角色设置页面
+                const settingsPage = document.createElement('div');
+                settingsPage.id = 'roleSettings' + contactId;
+                settingsPage.className = 'view-page';
+                settingsPage.innerHTML = `
+                    <div class="nav-bar has-action">
+                        <div class="nav-back" onclick="navigateTo('chatPage${contactId}')">‹</div>
+                        <div class="nav-title">角色设置</div>
+                    </div>
+                    <div class="role-settings">
+                        <div class="role-menu-item" onclick="showRoleModal(${contactId}, 'other')">对方人设</div>
+                        <div class="role-menu-item" onclick="showRoleModal(${contactId}, 'my')">我的人设</div>
+                    </div>
+                `;
+                document.querySelector('.mobile-container').appendChild(settingsPage);
+            }
+
+            navigateTo('chatPage' + contactId);
+        };
+
+        const openRoleSettings = (contactId) => {
+            navigateTo('roleSettings' + contactId);
+        };
+
+        const sendMessage = (contactId, callApi) => {
+            const input = document.getElementById('chatInput' + contactId);
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatArea = document.getElementById('chatContent' + contactId);
+            const userBubble = document.createElement('div');
+            userBubble.className = 'chat-bubble user';
+            userBubble.textContent = message;
+            chatArea.appendChild(userBubble);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            input.value = '';
+
+            if (callApi) {
+                const roleBubble = document.createElement('div');
+                roleBubble.className = 'chat-bubble role';
+                roleBubble.textContent = 'API 回复功能待实现...';
+                chatArea.appendChild(roleBubble);
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+        };
+
+        let currentAvatarType = null;
+
+        const toggleAvatarMenu = (e, type) => {
+            e.stopPropagation();
+            const menuId = type === 'qq' ? 'avatarMenuQQ' : 'avatarMenuRole';
+            const menu = document.getElementById(menuId);
+            
+            document.querySelectorAll('.avatar-menu').forEach(m => {
+                if (m.id !== menuId) m.classList.remove('show');
+            });
+            
+            menu.classList.toggle('show');
+            currentAvatarType = type;
+        };
+
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.avatar-menu').forEach(m => m.classList.remove('show'));
+        });
+
+        const uploadLocalAvatar = (e) => {
+            e.stopPropagation();
+            document.getElementById('avatarInput').click();
+            document.querySelectorAll('.avatar-menu').forEach(m => m.classList.remove('show'));
+        };
+
+        const uploadUrlAvatar = (e) => {
+            e.stopPropagation();
+            const url = prompt('请输入图片URL：');
+            if (url) {
+                if (currentAvatarType === 'qq') {
+                localStorage.setItem('qqAvatar', url);
+                    document.getElementById('qqAvatar').style.backgroundImage = `url(${url})`;
+                    document.getElementById('sidebarAvatar').style.backgroundImage = `url(${url})`;
+                } else if (currentAvatarType === 'role') {
+                    tempAvatarUrl = url;
+                    document.getElementById('roleAvatar').style.backgroundImage = `url(${url})`;
+                    
+                    // 同步保存到角色
+                    const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+                    const contact = contacts.find(c => c.id === currentChatId);
+                    if (contact && currentRoleType) {
+                        if (!contact[currentRoleType]) contact[currentRoleType] = {};
+                        contact[currentRoleType].avatar = url;
+                        if (currentRoleType === 'other') contact.avatar = url;
+                        localStorage.setItem('contacts', JSON.stringify(contacts));
+                        loadContacts();
+                    }
+                }
+            }
+            document.querySelectorAll('.avatar-menu').forEach(m => m.classList.remove('show'));
+        };
+
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.avatar-menu').forEach(m => m.classList.remove('show'));
+        });
+
+        const showStatusModal = () => {
+            document.getElementById('statusModal').classList.add('show');
+        };
+
+        const hideStatusModal = (event) => {
+            if (event.target.id === 'statusModal') {
+                document.getElementById('statusModal').classList.remove('show');
+            }
+        };
+
+        const changeStatus = (status, color) => {
+            document.getElementById('statusText').textContent = status;
+            document.getElementById('statusDot').style.background = color;
+            localStorage.setItem('qqStatus', JSON.stringify({ status, color }));
+            hideStatusModal({ target: { id: 'statusModal' } });
+        };
+
+        let selectedStatusColor = '#00d084';
+
+        const selectColor = (color) => {
+            selectedStatusColor = color;
+            document.querySelectorAll('.color-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        };
+
+        const applyCustomStatus = () => {
+            const text = document.getElementById('customStatusText').value.trim();
+            if (text) {
+                changeStatus(text, selectedStatusColor);
+                document.getElementById('customStatusText').value = '';
+                document.querySelectorAll('.color-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                selectedStatusColor = '#00d084';
+            }
+        };
+
+        const showNetworkModal = () => {
+            document.getElementById('networkModal').classList.add('show');
+        };
+
+        const hideNetworkModal = (event) => {
+            if (event.target.id === 'networkModal') {
+                document.getElementById('networkModal').classList.remove('show');
+            }
+        };
+
+        const changeNetwork = (network) => {
+            document.getElementById('networkText').textContent = network;
+            hideNetworkModal({ target: { id: 'networkModal' } });
+        };
+
+        const applyCustomNetwork = () => {
+            const text = document.getElementById('customNetworkText').value.trim();
+            if (text) {
+                changeNetwork(text);
+                document.getElementById('customNetworkText').value = '';
+            }
+        };
+
+        const loadQQProfile = () => {
+            const savedAvatar = localStorage.getItem('qqAvatar') || 'https://youke1.picui.cn/s1/2025/10/27/68ff5b1c1b123.png';
+            const avatars = [
+                document.getElementById('qqAvatar'),
+                document.getElementById('sidebarAvatar')
+            ];
+            avatars.forEach(avatar => {
+                avatar.style.backgroundImage = `url(${savedAvatar})`;
+                avatar.style.backgroundSize = 'cover';
+                avatar.style.backgroundPosition = 'center';
+            });
+            
+            const savedName = localStorage.getItem('qqName');
+            if (savedName) {
+                document.getElementById('qqName').value = savedName;
+                document.getElementById('sidebarName').textContent = savedName;
+            }
+            
+            const savedStatus = localStorage.getItem('qqStatus');
+            if (savedStatus) {
+                const { status, color } = JSON.parse(savedStatus);
+                document.getElementById('statusText').textContent = status;
+                document.getElementById('statusDot').style.background = color;
+            }
+        };
+
+        const toggleSidebar = () => {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+            
+            const savedAvatar = localStorage.getItem('qqAvatar');
+            if (savedAvatar) {
+                const sidebarAvatar = document.getElementById('sidebarAvatar');
+                sidebarAvatar.style.backgroundImage = `url(${savedAvatar})`;
+                sidebarAvatar.style.backgroundSize = 'cover';
+                sidebarAvatar.style.backgroundPosition = 'center';
+            }
+            const currentName = document.getElementById('qqName').value;
+            document.getElementById('sidebarName').textContent = currentName;
+        };
+
+        const backToSidebar = () => {
+            navigateTo('qq');
+            toggleSidebar();
+        };
+
+        let currentRoleType = null;
+        let tempAvatarUrl = null;
+
+        const showRoleModal = (contactId, type) => {
+            currentChatId = contactId;
+            currentRoleType = type;
+            tempAvatarUrl = null;
+            
+            const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+            const contact = contacts.find(c => c.id === contactId);
+            if (!contact) return;
+
+            const roleData = contact[type] || {};
+            const avatarUrl = roleData.avatar || (type === 'other' ? contact.avatar : localStorage.getItem('qqAvatar')) || '';
+            
+            document.getElementById('roleAvatar').style.backgroundImage = `url(${avatarUrl})`;
+            document.getElementById('roleName').value = roleData.name || (type === 'other' ? contact.name : localStorage.getItem('qqName') || 'QQ用户');
+            document.getElementById('roleRemark').value = roleData.remark || '';
+            document.getElementById('rolePersonality').value = roleData.personality || '';
+            
+            document.getElementById('roleModal').classList.add('show');
+        };
+
+        const handleAvatarUpload = (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const url = e.target.result;
+                if (currentAvatarType === 'qq') {
+                    localStorage.setItem('qqAvatar', url);
+                    document.getElementById('qqAvatar').style.backgroundImage = `url(${url})`;
+                    document.getElementById('sidebarAvatar').style.backgroundImage = `url(${url})`;
+                } else if (currentAvatarType === 'role') {
+                    tempAvatarUrl = url;
+                    document.getElementById('roleAvatar').style.backgroundImage = `url(${url})`;
+                    
+                    // 同步保存到角色
+                    const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+                    const contact = contacts.find(c => c.id === currentChatId);
+                    if (contact && currentRoleType) {
+                        if (!contact[currentRoleType]) contact[currentRoleType] = {};
+                        contact[currentRoleType].avatar = url;
+                        if (currentRoleType === 'other') contact.avatar = url;
+                        localStorage.setItem('contacts', JSON.stringify(contacts));
+                        loadContacts();
+                    }
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+
+        const hideRoleModal = (event) => {
+            if (event.target.id === 'roleModal') {
+                document.getElementById('roleModal').classList.remove('show');
+            }
+        };
+
+        const saveRoleSettings = () => {
+            if (!currentChatId || !currentRoleType) return;
+
+            const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+            const contact = contacts.find(c => c.id === currentChatId);
+            if (!contact) return;
+
+            if (!contact[currentRoleType]) {
+                contact[currentRoleType] = {};
+            }
+
+            contact[currentRoleType].name = document.getElementById('roleName').value;
+            contact[currentRoleType].remark = document.getElementById('roleRemark').value;
+            contact[currentRoleType].personality = document.getElementById('rolePersonality').value;
+
+            if (tempAvatarUrl) {
+                contact[currentRoleType].avatar = tempAvatarUrl;
+                
+                if (currentRoleType === 'other') {
+                    contact.avatar = tempAvatarUrl;
+                    loadContacts();
+                } else {
+                    localStorage.setItem('qqAvatar', tempAvatarUrl);
+                    document.getElementById('sidebarAvatar').style.backgroundImage = `url(${tempAvatarUrl})`;
+                }
+            }
+
+            if (currentRoleType === 'other' && contact.other.remark) {
+                const titleEl = document.getElementById('chatTitle' + currentChatId);
+                if (titleEl) titleEl.textContent = contact.other.remark;
+            }
+
+            localStorage.setItem('contacts', JSON.stringify(contacts));
+            document.getElementById('roleModal').classList.remove('show');
+            showToast('保存成功', 'success');
+        };
+
+        window.addEventListener('load', () => {
+            loadSettings();
+            updateStatusBar();
+            loadQQProfile();
+            loadContacts();
+            setInterval(updateStatusBar, 60000);
+            
+            document.getElementById('qqName').addEventListener('input', (e) => {
+                document.getElementById('sidebarName').textContent = e.target.value;
+            });
+        });
+    </script>
+</body>
+
+</html>
